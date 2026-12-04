@@ -1,0 +1,27 @@
+name: Auto-Deploy BarcodeInstansi Pro to Cloudflare Pages
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --legacy-peer-deps
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://rcabjsojpqgljbefadpt.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      - run: |
+          rm -rf dist && cp -r out dist
+          echo "/* /index.html 200" > dist/_redirects
+      - uses: cloudflare/wrangler-action@v3
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=barcode-instansi-pro --branch=main
