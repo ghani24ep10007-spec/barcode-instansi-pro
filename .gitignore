@@ -12,3 +12,7 @@ vault-files/
 *.key
 *.pem
 *.sqlite
+# [Security Hardening - Auto Added]
+.env.supabase.generated
+*.db
+supabase-master.env
